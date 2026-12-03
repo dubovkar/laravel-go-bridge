@@ -35,8 +35,14 @@ endpoint returns the same responses as the PHP original.
 - Strict PHP `unserialize` decoder for session data (null, bool, int, float, string, arrays).
   **PHP objects are refused** — no deserialization attack surface.
 - `SessionGuard` logins: `session.UserID("web")` for any guard name.
-- `Strangler` router with per-route switching, `Fallback` hand-back and an `X-Backend` response header
-  telling which side answered.
+- `Strangler` router with per-route switching (`{param}` segments, `/*` prefixes), `Fallback`
+  hand-back and an `X-Backend` response header telling which side answered.
+- **Write routes:** the request body is kept so a declined POST/PUT/PATCH/DELETE is replayed to PHP
+  intact; a Fallback *after* Go has written data is refused (PHP would repeat the action) — writes are
+  detected by `WriteListener` on your connections or marked with `MarkWritten`.
+- **CSRF exactly like Laravel** (`VerifyCSRF`: `_token`, `X-CSRF-TOKEN`, encrypted `X-XSRF-TOKEN`).
+- **PHP cache invalidation** after Go writes: `PHPCache.Forget`, `ForgetTagged`, `FlushTags`,
+  byte-compatible with Laravel's redis store and tagged cache.
 - Tested against vectors produced by Laravel PHP itself (`testdata/vectors.json`).
 
 ## Install
@@ -89,6 +95,12 @@ http.ListenAndServe(":8080", bridge.NewStrangler(app, php,
 In production you can route at nginx or your load balancer instead; the `Fallback` contract and the
 session reader stay the same.
 
+## For AI agents
+
+Start with [AGENTS.md](AGENTS.md) (rules, decision table, recipes) and the skill
+[`.agents/skills/port-laravel-route-to-go`](.agents/skills/port-laravel-route-to-go/SKILL.md).
+A machine-readable index is in [llms.txt](llms.txt).
+
 ## Migration workflow
 
 1. Put Laravel Go (with `Strangler`) in front of Laravel PHP with an empty route list.
@@ -101,6 +113,8 @@ session reader stay the same.
 
 - **Write PHP sessions.** PHP rewrites the whole session at the end of its requests; a concurrent Go
   write would be lost or would clobber PHP's. Requests that must change the session go to PHP.
+- **Dispatch PHP jobs or events.** Port the side effects together with the route, or keep the route
+  in PHP.
 - **Decode PHP objects** in serialized data.
 - Replace your load balancer. `Strangler` buffers Go responses (to support `Fallback`); for large
   downloads route them at the proxy level.

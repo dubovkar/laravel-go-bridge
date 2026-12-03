@@ -1,0 +1,21 @@
+# laravel-go-bridge
+
+> Run Laravel PHP and Laravel Go side by side and move routes to Go one at a time: shared Laravel PHP sessions and cookies (read-only), CSRF checks like Laravel, a router that serves ported routes with Go and proxies the rest to PHP, safe fallback to PHP, and PHP cache invalidation after Go writes.
+
+Use it to migrate a Laravel PHP API (or only its slow or complex routes) to Laravel Go without changing URLs, cookies or login. Pair it with laravel-parity to prove each ported route answers exactly like the PHP original.
+
+## Docs
+
+- [AGENTS.md](https://github.com/dubovkar/laravel-go-bridge/blob/main/AGENTS.md): rules, decision table and recipes for AI agents
+- [Skill: port a Laravel route to Go](https://github.com/dubovkar/laravel-go-bridge/blob/main/.agents/skills/port-laravel-route-to-go/SKILL.md): step-by-step procedure
+- [README.md](https://github.com/dubovkar/laravel-go-bridge/blob/main/README.md): overview and usage
+- [docs/DESIGN.md](https://github.com/dubovkar/laravel-go-bridge/blob/main/docs/DESIGN.md): design and compatibility details
+
+## Optional
+
+- [strangler.go](https://github.com/dubovkar/laravel-go-bridge/blob/main/strangler.go): routing, Fallback, body replay, refused fallbacks
+- [session.go](https://github.com/dubovkar/laravel-go-bridge/blob/main/session.go): session stores and SessionGuard logins
+- [csrf.go](https://github.com/dubovkar/laravel-go-bridge/blob/main/csrf.go): CSRF verification
+- [writes.go](https://github.com/dubovkar/laravel-go-bridge/blob/main/writes.go): write detection
+- [cache.go](https://github.com/dubovkar/laravel-go-bridge/blob/main/cache.go): PHP cache invalidation
+- [laravel-parity](https://github.com/dubovkar/laravel-parity): compare PHP and Go responses

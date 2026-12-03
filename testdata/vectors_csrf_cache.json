@@ -1,0 +1,12 @@
+{
+    "app_key": "base64:S0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0s=",
+    "session_token": "tttttttttttttttttttttttttttttttttttttttt",
+    "xsrf_header": "eyJpdiI6IktMTXVKVEp2QUNqWG9ldEE2Mkk0L2c9PSIsInZhbHVlIjoiUzg3MWw0RllvVDZNbjI1OE5yOHVXUmFabXVWT0RmSGovTVVJdVhlMlkvYTdiMXNveWRFZUwyT2V4TlQ4Wks2a0pma25aSzF0Ly9vbEZ1MzJIUkF1Uk5wOWlxWmM2cDVheXc1cUU5b0IyU25WK1c3bHM3ZUhNb3pjKytUVFVUVWYiLCJtYWMiOiJjYzRlNWU0YjZhYjljNTZkZTFlMWZjNDMzOTE0ZmU1ZDRhYWE1ZjBlM2NjNGYyYTU0NjY4MjBjZTk4MTI0MGE3IiwidGFnIjoiIn0=",
+    "xsrf_header_other": "eyJpdiI6Im93SGlsSFl2YURWSzV6cVAvYXhxakE9PSIsInZhbHVlIjoiQlFwQ3ZrTXJDU2h6TUdIakhWdHJIQ0tUMjJOVjJ2U2tEQmNjQ3pXenlaYWQ2YTBNWVZ1ZmpPNFdLQTFId1BqbzloUzVlMGg1cGFYZm5YOVV5RUJwQlQzU1NRSVgrQ2lCQllZZDVNS2E2NDVnTlhRR2tEZ1pxMWFRL1ZSK1lBdHciLCJtYWMiOiIzOGM0NDZmZGE3MWU0MjQyMDBhN2Q5ZTBiYzM1MjQxMzE3MTk1OGM0ZGQ4YTJhYjAzODcwMmJhNzEzNGQ1MTQ0IiwidGFnIjoiIn0=",
+    "tags": [
+        "tenant_demo",
+        "users"
+    ],
+    "item": "user_42",
+    "tagged_item_key": "3faa9d16bc03c7ed82d52585a217c6a5afb096ca:user_42"
+}
