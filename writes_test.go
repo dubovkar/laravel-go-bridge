@@ -236,3 +236,23 @@ func TestPHPCache(t *testing.T) {
 		t.Fatal("unrelated keys must survive")
 	}
 }
+
+func TestProxyKeepsForwardedHeaders(t *testing.T) {
+	var got http.Header
+	php := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { got = r.Header.Clone() }))
+	defer php.Close()
+	u, _ := url.Parse(php.URL)
+	s := NewStrangler(http.NotFoundHandler(), u)
+	r := httptest.NewRequest("GET", "/page", nil)
+	r.Host = "acme.example.com:8443"
+	r.Header.Set("X-Forwarded-Proto", "https")
+	r.Header.Set("X-Forwarded-Port", "8443")
+	r.Header.Set("X-Forwarded-Host", "acme.example.com:8443")
+	s.ServeHTTP(httptest.NewRecorder(), r)
+	if got.Get("X-Forwarded-Proto") != "https" || got.Get("X-Forwarded-Port") != "8443" || got.Get("X-Forwarded-Host") != "acme.example.com:8443" {
+		t.Fatalf("forwarded headers lost: %v", got)
+	}
+	if got.Get("X-Forwarded-For") == "" {
+		t.Fatal("X-Forwarded-For must still be set")
+	}
+}

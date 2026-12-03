@@ -115,6 +115,14 @@ func NewStrangler(goApp http.Handler, php *url.URL, routes ...Route) *Strangler 
 			pr.SetURL(php)
 			pr.Out.Host = pr.In.Host
 			pr.SetXForwarded()
+			// Behind a TLS-terminating proxy (nginx, a load balancer) the
+			// original scheme, host and port arrive in X-Forwarded-*; keep them,
+			// or PHP would build http:// links and redirects for an https site.
+			for _, h := range []string{"X-Forwarded-Proto", "X-Forwarded-Host", "X-Forwarded-Port"} {
+				if v := pr.In.Header.Get(h); v != "" {
+					pr.Out.Header.Set(h, v)
+				}
+			}
 		},
 	}
 	return s
