@@ -209,8 +209,8 @@ parity -config parity.json   # https://github.com/dubovkar/laravel-parity
 ## Related packages
 
 - https://github.com/dubovkar/laravel-parity — prove PHP and Go answer identically (CI gate).
-- https://github.com/dubovkar/laravel-go-tenancy — tenant by domain, database per tenant.
-- https://github.com/dubovkar/laravel-go-sanctum — Sanctum-compatible bearer tokens.
-- https://github.com/dubovkar/laravel-go-permission — roles and permissions from the same tables.
-- https://github.com/dubovkar/laravel-go-openapi — keep the API contract and frontend types.
+- https://github.com/dubovkar/laravel-go-tenancy — tenant by domain, database per tenant. (coming soon)
+- https://github.com/dubovkar/laravel-go-sanctum — Sanctum-compatible bearer tokens. (coming soon)
+- https://github.com/dubovkar/laravel-go-permission — roles and permissions from the same tables. (coming soon)
+- https://github.com/dubovkar/laravel-go-openapi — keep the API contract and frontend types. (coming soon)
 - https://github.com/dubovkar/laravel-rust-bridge — the same bridge for Laravel Rust.
