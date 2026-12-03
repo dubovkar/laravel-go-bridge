@@ -1,28 +1,54 @@
 # laravel-go-bridge
 
-Run **Laravel PHP and [Laravel Go](https://laravel.com/go) side by side** and move your application
-to Go one endpoint at a time — same domain, same frontend, same logged-in users.
+**Move only your heaviest Laravel routes to [Laravel Go](https://laravel.com/go)** — the report that
+takes seconds, the schedule grid, the search — and keep the rest of the application on Laravel PHP.
+Same domain, same frontend, same logged-in users. And when you are ready, the same bridge lets you
+migrate the whole app route by route.
 
 > **Work in progress — not ready for production.** The API may change before 0.1 is tagged.
 > Unofficial community package, not affiliated with the Laravel team.
 
 ## What problem it solves
 
-Rewriting a Laravel PHP application in one go is risky: months of parallel work, a big-bang switch,
-and no way back. The safer path is the *strangler fig* pattern — put the new backend in front, serve
-the endpoints you have already ported, and pass everything else to the old application. For that to
-work with Laravel you need three things this package provides:
+Most Laravel apps are fast enough everywhere except a few routes that build big responses or crunch
+data in PHP. Rewriting the whole app for those few routes makes no sense; leaving them slow hurts
+every user. The bridge lets you rewrite **just those routes** in Go:
 
-1. **Shared login.** Users keep logging in through Laravel PHP. The Go side reads the same encrypted
-   session cookie with your `APP_KEY` and the same session store, so it knows who the user is —
-   without a second login and without touching PHP code.
-2. **One origin, per-route switching.** A small router serves listed routes with Go and proxies the
-   rest to PHP, preserving the `Host` header (tenancy by domain keeps working).
+1. **Shared login.** Users keep logging in through Laravel PHP. Go reads the same encrypted session
+   cookie with your `APP_KEY` and the same session store, so it knows who the user is — no second
+   login, no changes to the PHP app.
+2. **One origin.** nginx sends the chosen paths to Go; everything else stays on PHP. Or put the
+   bridge's router in front of both.
 3. **A safe way out.** A Go handler that meets a case it does not support yet returns
-   `bridge.Fallback("reason")`, and the request is answered by PHP instead — the user never notices.
+   `bridge.Fallback("reason")`, and PHP answers instead — the user never notices. Write routes are
+   covered too: the body is replayed intact, and a fallback after Go already wrote data is refused.
+4. **PHP stays consistent.** CSRF is checked exactly like Laravel, and the PHP cache entries the old
+   code would drop are invalidated after Go writes.
 
-Pair it with [laravel-parity](https://github.com/dubovkar/laravel-parity) to prove each ported
-endpoint returns the same responses as the PHP original.
+Measured on a production CRM (2 vCPU staging, ~12,000 patients), the day-schedule endpoint ported this
+way went from 222 ms to 39 ms median, and from 1.2 s to 0.2 s under 10 concurrent users, with
+responses verified identical to PHP on more than a thousand request variants.
+
+Pair it with [laravel-parity](https://github.com/dubovkar/laravel-parity) to prove each ported route
+returns the same responses as the PHP original.
+
+## Two ways to use it
+
+**A. Offload selected routes (recommended start).** nginx routes a handful of paths to the Go
+service; the bridge inside Go authenticates users from the PHP session and falls back to PHP for
+anything the Go handler declines. Nothing else changes, and Go is not in the path of the rest of the
+app.
+
+```nginx
+# Heavy routes → Go (the Go service falls back to PHP by itself when needed)
+location = /api/calendar/data      { proxy_pass http://go_app; proxy_set_header Host $host; }
+location = /api/reports/debts      { proxy_pass http://go_app; proxy_set_header Host $host; }
+# Everything else → PHP as before
+location / { try_files $uri /index.php?$query_string; }
+```
+
+**B. Migrate the whole app.** Put `bridge.NewStrangler` in front of both backends, start with an
+empty route list, and move routes over one by one.
 
 ## Features
 
@@ -101,9 +127,9 @@ Start with [AGENTS.md](AGENTS.md) (rules, decision table, recipes) and the skill
 [`.agents/skills/port-laravel-route-to-go`](.agents/skills/port-laravel-route-to-go/SKILL.md).
 A machine-readable index is in [llms.txt](llms.txt).
 
-## Migration workflow
+## Workflow (both modes)
 
-1. Put Laravel Go (with `Strangler`) in front of Laravel PHP with an empty route list.
+1. Pick the route (mode A) or start with an empty route list (mode B).
 2. Port one read endpoint, keep the URL and JSON shape, return `Fallback` for unsupported cases.
 3. Prove parity with laravel-parity, then add the route.
 4. Roll out per environment or per tenant; roll back by removing the route.

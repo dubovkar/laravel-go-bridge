@@ -6,7 +6,9 @@ handler declines — is answered by PHP.
 
 ## Use this package when
 
-- You move a Laravel PHP API (or only its slow/complex routes) to Laravel Go and both must run at once.
+- **You want to speed up a few heavy routes of a Laravel PHP app by rewriting only them in Go**
+  (the main use case — the rest of the app stays PHP, possibly forever).
+- You move a whole Laravel PHP API to Laravel Go route by route and both must run at once.
 - The frontend or mobile app must not change URLs, cookies or login.
 - You need to know who the user is in Go using the existing Laravel PHP session.
 
@@ -15,6 +17,18 @@ handler declines — is answered by PHP.
 - You are building a new Laravel Go app with no PHP app behind it.
 - You want Go to *write* PHP sessions (login, logout, flash data). Keep those routes in PHP.
 - The route streams large uploads/downloads — route those at nginx instead (bodies are buffered).
+
+## Choose the mode
+
+| Goal | Mode | Front door |
+|---|---|---|
+| Make 1–5 slow routes fast, keep the app on PHP | **A: offload** | nginx sends only those paths to the Go service; inside Go, `NewStrangler(app, php, routes...)` still wraps the app so `Fallback` can reach PHP |
+| Replace the PHP app over time | **B: migrate** | `NewStrangler` (or nginx) in front of everything, routes added one by one |
+
+In mode A the Go service needs network access to the PHP app (for fallbacks) and read access to the
+session store. Pick the routes by measured cost (slow-query log, APM, Laravel Telescope/Pulse), not
+by guess — the win comes from routes where PHP spends its time building large responses or looping
+over data, not from routes waiting on one slow SQL query (fix the query instead).
 
 ## Install and wire up
 
