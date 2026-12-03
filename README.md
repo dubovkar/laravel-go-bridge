@@ -32,6 +32,34 @@ responses verified identical to PHP on more than a thousand request variants.
 Pair it with [laravel-parity](https://github.com/dubovkar/laravel-parity) to prove each ported route
 returns the same responses as the PHP original.
 
+## How the three fit together
+
+| Package | Role |
+|---|---|
+| [laravel-go-bridge](https://github.com/dubovkar/laravel-go-bridge) | Runs **Laravel Go** next to your Laravel PHP app: reads the PHP session, serves the routes you moved, hands everything else (and every case it does not support yet) back to PHP. |
+| [laravel-rust-bridge](https://github.com/dubovkar/laravel-rust-bridge) | The same for **Laravel Rust**. |
+| [laravel-parity](https://github.com/dubovkar/laravel-parity) | Proves a moved route answers **exactly like the PHP original** before you switch, and keeps proving it in CI. Works with either bridge (or any backend). |
+
+```
+                    ┌─► /api/heavy-route ─► Laravel Go / Rust service ──(fallback)──┐
+browser / mobile ─► nginx                    (laravel-go-bridge or                   │
+                    │                         laravel-rust-bridge)                   ▼
+                    └─► everything else ───────────────────────────────────────► Laravel PHP
+
+laravel-parity:  same requests, several users ─► PHP and Go/Rust ─► semantic JSON diff ─► CI
+```
+
+The workflow:
+
+1. **Pick** a slow route (APM, slow logs, Telescope/Pulse).
+2. **Port** it to Go or Rust behind the bridge — same URL, same JSON; unsupported cases fall back to PHP.
+3. **Prove** it with laravel-parity: the same requests as different users against both backends, zero
+   unexpected differences.
+4. **Switch** the route (nginx or the bridge's route list) and watch the `X-Backend` header — parity
+   reports how many requests the new code served and how many it handed back to PHP.
+5. **Stop or continue.** Keep only the heavy routes on Go/Rust, or repeat route by route until PHP is
+   gone. Rolling a route back is one line.
+
 ## Two ways to use it
 
 **A. Offload selected routes (recommended start).** nginx routes a handful of paths to the Go
